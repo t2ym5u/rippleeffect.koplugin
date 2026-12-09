@@ -201,6 +201,8 @@ function RippleEffectScreen:onCheck()
 end
 
 function RippleEffectScreen:onReveal()
+    -- Records: a puzzle finished by the reveal is not the player's.
+    self:markAssisted()
     self.board:reveal()
     self.board_widget:refresh()
     self:updateStatus(_("Solution revealed."))
@@ -279,6 +281,13 @@ function RippleEffectScreen:getDiffButtonText()
     local diff  = self.plugin:getSetting("difficulty", "easy")
     local label = MenuHelper.DIFFICULTY_LABELS[diff] or diff
     return T(_("Difficulty: %1"), label)
+end
+
+-- Records (game-common's puzzle_stats.lua): nil until the player solves the
+-- puzzle; Reveal fills the grid, so onReveal marks the puzzle assisted first.
+function RippleEffectScreen:solveRecord()
+    if not self.board.won then return nil end
+    return { size = T("%1×%1", self.board.n), level = self.plugin:getSetting("difficulty", "easy") }
 end
 
 -- won is saved with the board; Reveal sets it too (a one-way end).
